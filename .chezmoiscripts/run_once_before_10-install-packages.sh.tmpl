@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Install base packages for this platform. Best-effort; never aborts apply.
+set -uo pipefail
+
+SRC="{{ .chezmoi.sourceDir }}"
+
+{{ if eq .chezmoi.os "darwin" -}}
+if ! command -v brew >/dev/null 2>&1; then
+  echo ">> Installing Homebrew..."
+  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || true
+fi
+if command -v brew >/dev/null 2>&1; then
+  echo ">> brew bundle"
+  brew bundle --file="$SRC/Brewfile" || true
+fi
+{{ else if .isTermux -}}
+echo ">> pkg install (Termux)"
+pkg update -y || true
+grep -vE '^\s*#|^\s*$' "$SRC/packages/termux.txt" | xargs -r pkg install -y || true
+{{ else -}}
+echo ">> apt install (Linux)"
+SUDO=""; command -v sudo >/dev/null 2>&1 && SUDO="sudo"
+$SUDO apt-get update -y || true
+grep -vE '^\s*#|^\s*$' "$SRC/packages/apt.txt" | xargs -r $SUDO apt-get install -y || true
+{{ end -}}

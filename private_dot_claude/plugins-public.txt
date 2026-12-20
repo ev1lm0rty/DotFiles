@@ -1,0 +1,9 @@
+# Public Claude Code plugins — re-fetched on demand (NOT vendored).
+# Format: `marketplace <github-repo>` / `plugin <name>@<marketplace-name>`
+# Installed by .chezmoiscripts/run_once_after_30-claude-plugins.sh
+
+marketplace anthropics/claude-plugins-official
+
+plugin pr-review-toolkit@claude-plugins-official
+plugin skill-creator@claude-plugins-official
+plugin slack@claude-plugins-official

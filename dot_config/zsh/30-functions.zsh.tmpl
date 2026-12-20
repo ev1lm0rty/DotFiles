@@ -1,0 +1,31 @@
+# functions — managed by chezmoi
+
+{{ if and (eq .chezmoi.os "linux") (not .isTermux) -}}
+# Copy a file's contents to the local clipboard over SSH via OSC-52.
+clipfile() {
+  if [[ -f "$1" ]]; then
+    printf "\033]52;c;%s\007" "$(base64 "$1" | tr -d '\n')"
+    echo "Copied contents of '$1' to clipboard via OSC 52."
+  else
+    echo "Error: File '$1' not found." >&2
+    return 1
+  fi
+}
+{{ end -}}
+
+{{ if or (eq .chezmoi.os "darwin") .isTermux -}}
+# Launch a bbot recon scan on a remote box over SSH. Override with RECON_KEY / RECON_USER.
+b() {
+  if [[ -z "$1" || -z "$2" ]]; then echo "Usage: b <ip> <domain>"; return 1; fi
+  local ip="$1" domain="$2"
+  local key="${RECON_KEY:-{{ if eq .chezmoi.os "darwin" }}$HOME/Work/docs/office/keys/recon-server.pem{{ else }}$HOME/myfiles/recon-server.pem{{ end }}}"
+  local user="${RECON_USER:-ubuntu}"
+  local scan_dir="bbt/$domain"
+  ssh -i "$key" "$user@$ip" "tmux new-session -d -s bbot 'mkdir -p $scan_dir; cd $scan_dir; echo $domain > target.txt; /home/ubuntu/.local/bin/bbot -o . -t target.txt -p kitchen-sink --allow-deadly -n . -y'"
+  cat <<EOF
+# pull results:   scp -i $key $user@$ip:~/$scan_dir/output.txt \$HOME/$domain.txt
+# attach:         ssh -i $key $user@$ip   # then: tmux attach -t bbot
+# shut down:      ssh -i $key $user@$ip 'sudo poweroff'
+EOF
+}
+{{ end -}}

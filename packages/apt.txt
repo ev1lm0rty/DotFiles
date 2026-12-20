@@ -1,0 +1,15 @@
+# Debian/Ubuntu (AWS EC2 / WSL). One package per line; comments ignored.
+# eza may need its own apt repo on older releases; install via cargo if missing.
+zsh
+tmux
+neovim
+bat
+git
+curl
+wget
+ripgrep
+jq
+python3
+python3-pip
+python3-venv
+w3m

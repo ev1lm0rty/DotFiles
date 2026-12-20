@@ -1,0 +1,12 @@
+# Termux (Android) packages. One per line; comments ignored.
+zsh
+tmux
+neovim
+bat
+eza
+git
+openssh
+python
+ripgrep
+jq
+ffmpeg

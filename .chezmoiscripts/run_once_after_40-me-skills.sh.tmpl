@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Deploy personal "me-*" Claude skills (encrypted, work machines only).
+set -uo pipefail
+{{ if eq .machineType "work" -}}
+DEST="$HOME/Work/notes/.claude/skills"
+BLOB="{{ .chezmoi.sourceDir }}/me-skills.tar.gz.age"
+if [[ -r "$BLOB" ]]; then
+  echo ">> Deploying me-* skills to $DEST"
+  mkdir -p "$DEST"
+  chezmoi decrypt < "$BLOB" | tar -xzf - -C "$DEST" || true
+fi
+{{ else -}}
+: # personal machine — me-* skills intentionally not deployed
+{{ end -}}
