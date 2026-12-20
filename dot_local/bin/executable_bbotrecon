@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Launch a bbot recon scan on a remote server inside tmux.
+#
+# Usage:
+#   ./bbot_recon.sh <ip> <domain>
+
+set -euo pipefail
+
+usage() {
+    echo "Usage: $0 <ip> <domain>" >&2
+    exit 1
+}
+
+[[ $# -eq 2 ]] || usage
+
+ip="$1"
+domain="$2"
+key="myfiles/recon-server.pem"
+user="ubuntu"
+scan_dir="bbt/$domain"
+
+[[ -f "$key" ]] || { echo "Error: key not found at $key" >&2; exit 1; }
+
+# Build the remote command separately so $domain/$scan_dir expand locally,
+# not on the remote shell (the original script's bug: they were inside
+# single quotes and never got substituted).
+remote_cmd="mkdir -p $scan_dir; cd $scan_dir; echo $domain > target.txt; \
+/home/ubuntu/.local/bin/bbot -o . -t target.txt -p kitchen-sink --allow-deadly -n . -y"
+
+echo "Starting bbot scan for $domain on $ip (tmux session: bbot)"
+ssh -i "$key" "$user@$ip" "tmux new-session -d -s bbot \"$remote_cmd\""
+
+cat <<EOF
+
+Useful follow-up commands:
+
+# Pull results once the scan finishes:
+scp -i $key $user@$ip:~/$scan_dir/output.txt ~/myfiles/$domain.txt
+scp -i $key $user@$ip:/home/ubuntu/$scan_dir/output.txt ~/myfiles/$domain.txt
+
+# Check on the scan / attach to tmux:
+ssh -i $key $user@$ip
+# then: tmux attach -t bbot
+
+# Shut the box down when done:
+ssh -i $key $user@$ip 'sudo poweroff'
+EOF
+

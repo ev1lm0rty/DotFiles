@@ -1,0 +1,20 @@
+# exports — managed by chezmoi
+set -o vi
+export EDITOR="vim"
+export GOBIN="$HOME/.local/bin"
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=244"
+
+{{ if eq .chezmoi.os "darwin" -}}
+# macOS
+export DOWN="$HOME/Downloads"
+export WORK="$HOME/Work"
+export NOTES="$WORK/notes"
+export PATH="$PATH:/opt/homebrew/sbin:/opt/homebrew/bin:$HOME/.opencode/bin"
+{{ else if and (eq .chezmoi.os "linux") (not .isTermux) -}}
+# Linux (AWS EC2 / Ubuntu / WSL)
+export TERM=xterm-256color
+export PATH="$PATH:$HOME/scripts"
+{{ else if .isTermux -}}
+# Termux (Android)
+export PATH="$PATH:$HOME/myfiles/scripts"
+{{ end -}}

@@ -1,0 +1,27 @@
+{{- /* Generates ~/.config/chezmoi/chezmoi.toml on `chezmoi init`. */ -}}
+{{- $machineType := promptStringOnce . "machineType" "Machine type (personal/work)" "personal" -}}
+{{- $isTermux := false -}}
+{{- if or (env "TERMUX_VERSION") (stat "/data/data/com.termux") -}}
+{{-   $isTermux = true -}}
+{{- end -}}
+{{- $isLinuxDesktop := false -}}
+{{- if and (eq .chezmoi.os "linux") (not $isTermux) -}}
+{{-   $isLinuxDesktop = promptBoolOnce . "isLinuxDesktop" "Linux desktop? (install awesome/polybar configs)" false -}}
+{{- end -}}
+{{- $workEmail := "" -}}
+{{- if eq $machineType "work" -}}
+{{-   $workEmail = promptStringOnce . "workEmail" "Work git email" -}}
+{{- end -}}
+
+sourceDir = {{ .chezmoi.sourceDir | quote }}
+encryption = "age"
+
+[age]
+    identity = {{ (joinPath .chezmoi.homeDir ".config/chezmoi/key.txt") | quote }}
+    recipient = "age1rretyhz80thrcdh6kws62gwn04v8f2fy7nh66d58038vyzudjfmqm6jhgg"
+
+[data]
+    machineType = {{ $machineType | quote }}
+    isTermux = {{ $isTermux }}
+    isLinuxDesktop = {{ $isLinuxDesktop }}
+    workEmail = {{ $workEmail | quote }}

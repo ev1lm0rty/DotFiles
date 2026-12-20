@@ -1,0 +1,14 @@
+# Never commit the age private key or any decrypted secret material.
+key.txt
+*.key
+*.pem
+
+# chezmoi local state (lives in ~/.config/chezmoi, but guard anyway)
+chezmoistate.boltdb
+
+# OS cruft
+.DS_Store
+
+# Leftover import sources — superseded by the chezmoi layout, not for publishing
+aws_ec2_ubuntu_files/
+termux-files/

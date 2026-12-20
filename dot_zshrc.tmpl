@@ -1,0 +1,20 @@
+# ~/.zshrc — managed by chezmoi. Edit via: chezmoi edit ~/.zshrc
+# Lean bootstrap; exports/aliases/functions live in ~/.config/zsh/*.zsh
+
+# ---- oh-my-zsh ----
+export ZSH="$HOME/.oh-my-zsh"
+{{ if and (eq .chezmoi.os "linux") (not .isTermux) -}}
+ZSH_THEME="af-magic"
+{{- else -}}
+ZSH_THEME="robbyrussell"
+{{- end }}
+plugins=(zsh-autosuggestions)
+[[ -r "$ZSH/oh-my-zsh.sh" ]] && source "$ZSH/oh-my-zsh.sh"
+
+# ---- modular config (10-exports -> 20-aliases -> 30-functions) ----
+for _f in "$HOME/.config/zsh/"*.zsh(N); do source "$_f"; done
+unset _f
+{{ if eq .machineType "work" }}
+# work interactive-only config (completions); decrypted, work machines only
+[[ -r "$HOME/.config/work/interactive.zsh" ]] && source "$HOME/.config/work/interactive.zsh"
+{{- end }}

@@ -1,0 +1,23 @@
+# Repo meta — never deploy these to $HOME
+README.md
+LICENSE
+install.sh
+Brewfile
+packages
+misc
+me-skills.tar.gz.age
+
+# Leftover import sources (safe to `rm -rf` once you're happy with the migration)
+aws_ec2_ubuntu_files
+termux-files
+
+# Work config only on work machines
+{{ if ne .machineType "work" }}
+.config/work
+{{ end }}
+
+# Linux desktop WM configs only on a Linux desktop
+{{ if not .isLinuxDesktop }}
+.config/awesome
+.config/polybar
+{{ end }}
